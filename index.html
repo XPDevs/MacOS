@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Startup</title>
+    <style>
+        body {
+            background-color: #000;
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            cursor: none;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 215px; 
+            transform: translateY(-15px); 
+        }
+
+        .logo {
+            width: 78px;
+            height: auto;
+            margin-bottom: 72px; 
+            filter: brightness(0) invert(1);
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 4px; 
+            background-color: #333333; 
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background-color: #ffffff;
+            border-radius: 10px;
+            /* Using a slower transition for more gradual movement */
+            transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .fade-out {
+            animation: appleFadeOut 1.2s ease-in forwards;
+        }
+
+        @keyframes appleFadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="boot-container">
+        <img src="boot/boot_logo.png" alt="Logo" class="logo">
+
+        <div class="progress-container">
+            <div id="progress-bar" class="progress-bar"></div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const bar = document.getElementById('progress-bar');
+            const container = document.getElementById('boot-container');
+            let progress = 0;
+
+            function updateProgress() {
+                let step = 0;
+                let nextDelay = 800; // Default slow update speed
+                
+                // Real systems take roughly 15-25 seconds
+                if (progress < 20) {
+                    // Initial movement
+                    step = Math.random() * 2 + 1;
+                    nextDelay = 1200;
+                } else if (progress < 50) {
+                    // Steady middle crawl
+                    step = Math.random() * 3 + 1;
+                    nextDelay = 1500;
+                } else if (progress < 75) {
+                    // Slowing down
+                    step = Math.random() * 1.5;
+                    nextDelay = 1800;
+                } else if (progress < 92) {
+                    // The notorious "stuck" phase near the end
+                    step = Math.random() * 0.5;
+                    nextDelay = 2500;
+                } else if (progress < 100) {
+                    // Final push
+                    step = 2;
+                    nextDelay = 1000;
+                }
+
+                progress += step;
+
+                if (progress > 100) progress = 100;
+                
+                bar.style.width = progress + '%';
+
+                if (progress < 100) {
+                    setTimeout(updateProgress, nextDelay);
+                } else {
+                    // Stay at 100% for a moment before clearing the screen
+                    setTimeout(() => {
+                        container.classList.add('fade-out');
+                        setTimeout(() => {
+                            window.location.href = 'login.html';
+                        }, 1200);
+                    }, 1500);
+                }
+            }
+
+            // Waiting for a few seconds of black screen before showing the bar
+            setTimeout(updateProgress, 3000);
+        });
+    </script>
+</body>
+</html>

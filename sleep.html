@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Sleep</title>
+    <style>
+        body {
+            background-color: #000;
+            margin: 0;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            cursor: none;
+        }
+    </style>
+</head>
+<body>
+    <script>
+        // Small delay to prevent immediate wake from the click that triggered sleep
+        setTimeout(() => {
+            function wake() {
+                window.location.href = 'login.html';
+            }
+            window.addEventListener('mousemove', wake);
+            window.addEventListener('mousedown', wake);
+            window.addEventListener('keydown', wake);
+            window.addEventListener('touchstart', wake);
+        }, 1000);
+    </script>
+</body>
+</html>

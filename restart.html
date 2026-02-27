@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Restarting</title>
+    <style>
+        body {
+            background-color: #000;
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: none;
+        }
+        .spinner {
+            position: relative;
+            width: 30px;
+            height: 30px;
+        }
+        .bar {
+            width: 8%;
+            height: 24%;
+            background: #8e8e93;
+            position: absolute;
+            left: 46%;
+            top: 38%;
+            opacity: 0;
+            border-radius: 50px;
+            animation: fade 1s linear infinite;
+        }
+        @keyframes fade {
+            from { opacity: 1; background: #ffffff; }
+            to { opacity: 0.25; background: #8e8e93; }
+        }
+        /* 12 bars rotated */
+        .bar:nth-child(1) { transform: rotate(0deg) translate(0, -140%); animation-delay: 0s; }
+        .bar:nth-child(2) { transform: rotate(30deg) translate(0, -140%); animation-delay: -0.9167s; }
+        .bar:nth-child(3) { transform: rotate(60deg) translate(0, -140%); animation-delay: -0.8333s; }
+        .bar:nth-child(4) { transform: rotate(90deg) translate(0, -140%); animation-delay: -0.75s; }
+        .bar:nth-child(5) { transform: rotate(120deg) translate(0, -140%); animation-delay: -0.6667s; }
+        .bar:nth-child(6) { transform: rotate(150deg) translate(0, -140%); animation-delay: -0.5833s; }
+        .bar:nth-child(7) { transform: rotate(180deg) translate(0, -140%); animation-delay: -0.5s; }
+        .bar:nth-child(8) { transform: rotate(210deg) translate(0, -140%); animation-delay: -0.4167s; }
+        .bar:nth-child(9) { transform: rotate(240deg) translate(0, -140%); animation-delay: -0.3333s; }
+        .bar:nth-child(10) { transform: rotate(270deg) translate(0, -140%); animation-delay: -0.25s; }
+        .bar:nth-child(11) { transform: rotate(300deg) translate(0, -140%); animation-delay: -0.1667s; }
+        .bar:nth-child(12) { transform: rotate(330deg) translate(0, -140%); animation-delay: -0.0833s; }
+    </style>
+</head>
+<body>
+    <div class="spinner">
+        <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+        <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+        <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+    </div>
+    <script>
+        setTimeout(() => {
+            window.location.href = 'boot.html';
+        }, 4000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>macOS Desktop</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            width: 100vw;
+            background-image: url('https://xpdevs.github.io/DoorsOS/system/desktop/bg.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+            overflow: hidden;
+            user-select: none;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Top Bar styling */
+        .menu-bar {
+            height: 24px;
+            background: rgba(0, 0, 0, 0.25);
+            backdrop-filter: blur(40px) saturate(150%);
+            -webkit-backdrop-filter: blur(40px) saturate(150%);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 12px;
+            color: #ffffff;
+            font-size: 13.5px;
+            font-weight: 500;
+            letter-spacing: -0.1px;
+            box-shadow: 0 1px 0 rgba(0,0,0,0.15);
+            position: relative;
+            z-index: 100;
+        }
+
+        .left-side, .right-side {
+            display: flex;
+            align-items: center;
+            height: 100%;
+        }
+
+        .item {
+            padding: 0 11px;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            cursor: default;
+        }
+
+        /* Adjusted XPDevs Logo to match macOS proportions */
+        .main-logo {
+            height: 32px;
+            width: auto;
+            object-fit: contain;
+            padding-left: 4px; 
+        }
+
+        .active-app {
+            font-weight: 700;
+            padding-right: 12px;
+        }
+
+        .right-side .item {
+            padding: 0 8px;
+        }
+
+        .bar-icon {
+            height: 16px;
+            width: auto;
+            object-fit: contain;
+        }
+
+        .battery-container {
+            width: 24px;
+            height: 11px;
+            border: 1.2px solid rgba(255, 255, 255, 0.6);
+            border-radius: 3px;
+            position: relative;
+            margin-right: 2px;
+        }
+
+        .battery-container::after {
+            content: '';
+            position: absolute;
+            right: -3.5px;
+            top: 2.5px;
+            width: 2px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 0 1px 1px 0;
+        }
+
+        .battery-level {
+            position: absolute;
+            top: 1.5px;
+            left: 1.5px;
+            bottom: 1.5px;
+            width: 75%;
+            background: #ffffff;
+            border-radius: 1px;
+        }
+
+        .siri-circle {
+            width: 16px;
+            height: 16px;
+            background: linear-gradient(135deg, #3586ff, #9c42f5, #f542a4);
+            border-radius: 50%;
+        }
+
+        .clock {
+            font-variant-numeric: tabular-nums;
+            padding-left: 8px !important;
+        }
+
+        /* Apple Menu */
+        .apple-menu {
+            position: absolute;
+            top: 32px;
+            left: 8px;
+            width: 220px;
+            background: rgba(30, 30, 30, 0.7);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border-radius: 6px;
+            padding: 5px;
+            display: none;
+            flex-direction: column;
+            box-shadow: 0 0 0 1px rgba(255,255,255,0.1), 0 10px 30px rgba(0,0,0,0.5);
+            z-index: 2000;
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 13px;
+            font-weight: 400;
+        }
+
+        .apple-menu.visible {
+            display: flex;
+        }
+
+        .menu-item-row {
+            padding: 3px 10px;
+            border-radius: 4px;
+            cursor: default;
+        }
+
+        .menu-item-row:hover {
+            background: #007AFF;
+            color: #fff;
+        }
+
+        .menu-divider-row {
+            height: 1px;
+            background: rgba(255, 255, 255, 0.15);
+            margin: 4px 10px;
+        }
+
+        /* Context Menu */
+        .context-menu {
+            position: absolute;
+            width: 220px;
+            background: rgba(30, 30, 30, 0.7);
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border-radius: 6px;
+            padding: 5px;
+            display: none;
+            flex-direction: column;
+            box-shadow: 0 0 0 1px rgba(255,255,255,0.1), 0 10px 30px rgba(0,0,0,0.5);
+            z-index: 3000;
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 13px;
+            font-weight: 400;
+        }
+
+        .context-menu.visible {
+            display: flex;
+        }
+
+        /* Window Styling */
+        .window {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 280px;
+            background: #ececec;
+            border-radius: 10px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3), 0 0 0 1px rgba(0,0,0,0.1);
+            display: none;
+            flex-direction: column;
+            z-index: 1500;
+            overflow: hidden;
+            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+            min-width: 200px;
+            min-height: 150px;
+            animation: popIn 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        @keyframes popIn {
+            from { transform: translate(-50%, -50%) scale(0.95); opacity: 0; }
+            to { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+        }
+
+        .window.visible {
+            display: flex;
+        }
+
+        .window-header {
+            height: 26px;
+            background: linear-gradient(to bottom, #e6e6e6, #dcdcdc);
+            border-bottom: 1px solid #c8c8c8;
+            display: flex;
+            align-items: center;
+            padding: 0 8px;
+            cursor: default;
+        }
+
+        .window-controls {
+            display: flex;
+            gap: 6px;
+        }
+
+        .control-btn {
+            width: 11px;
+            height: 11px;
+            border-radius: 50%;
+            border: 0.5px solid rgba(0,0,0,0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 8px;
+            color: rgba(0,0,0,0.6);
+            font-weight: 900;
+            line-height: 1;
+        }
+
+        .close-btn { background: #ff5f56; border-color: #e0443e; }
+        .min-btn { background: #ffbd2e; border-color: #dea123; }
+        .max-btn { background: #27c93f; border-color: #1aab29; }
+
+        .control-btn span { opacity: 0; }
+        .control-btn:hover span { opacity: 1; }
+
+        .window-content {
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            flex: 1; /* Allow content to fill available space */
+            overflow: auto; /* Add scrollbars if content overflows */
+        }
+
+        .window-content h2 { margin: 10px 0 5px; font-size: 20px; font-weight: 600; }
+        .window-content p { margin: 2px 0; font-size: 12px; color: #666; }
+
+        /* Resizers */
+        .resizer { position: absolute; }
+        .resizer-r { cursor: col-resize; height: 100%; right: 0; top: 0; width: 5px; }
+        .resizer-b { cursor: row-resize; height: 5px; bottom: 0; left: 0; width: 100%; }
+        .resizer-br { cursor: nwse-resize; height: 10px; width: 10px; bottom: 0; right: 0; z-index: 10; }
+
+        /* Dock Styling */
+        .dock-trigger {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 600px;
+            height: 15px;
+            z-index: 1000;
+        }
+
+        .dock-container {
+            position: fixed;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%) translateY(140%);
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(35px) saturate(200%);
+            -webkit-backdrop-filter: blur(35px) saturate(200%);
+            border: 0.5px solid rgba(255, 255, 255, 0.2);
+            border-radius: 24px;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+            z-index: 999;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+        }
+
+        .dock-trigger:hover + .dock-container,
+        .dock-container:hover {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .dock-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            cursor: pointer;
+            position: relative;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .dock-icon:hover {
+            transform: scale(1.25) translateY(-8px);
+        }
+
+        .dock-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 11px;
+            pointer-events: none;
+        }
+
+        .dock-divider {
+            width: 1px;
+            height: 36px;
+            background: rgba(255, 255, 255, 0.2);
+            margin: 0 4px;
+        }
+
+        .dock-icon::after {
+            content: attr(title);
+            position: absolute;
+            bottom: 65px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(10px);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 500;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.2s;
+            pointer-events: none;
+        }
+
+        .dock-icon:hover::after {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Desktop Icons */
+        .desktop-icon {
+            position: absolute;
+            width: 80px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: default;
+            padding: 5px;
+            border-radius: 4px;
+            z-index: 10;
+        }
+        .desktop-icon:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .desktop-icon.selected {
+            background: rgba(255, 255, 255, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .desktop-icon img {
+            width: 48px;
+            height: 48px;
+            margin-bottom: 4px;
+            pointer-events: none;
+            object-fit: contain;
+        }
+        .desktop-icon-name {
+            color: white;
+            font-size: 12px;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+            text-align: center;
+            line-height: 1.3;
+            padding: 1px 3px;
+            border-radius: 3px;
+            word-break: break-word;
+            max-width: 100%;
+            user-select: none;
+        }
+        .desktop-icon-input {
+            width: 90%;
+            font-size: 12px;
+            text-align: center;
+            background: rgba(255,255,255,0.9);
+            color: black;
+            border: 1px solid #007AFF;
+            border-radius: 2px;
+            padding: 2px;
+            outline: none;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="menu-bar">
+        <div class="left-side">
+            <div class="item" id="apple-logo">
+                <img src="https://xpdevs.github.io/logo/logo.png" alt="XPDevs Logo" class="main-logo">
+            </div>
+            <div class="item active-app">Finder</div>
+            <div class="item">File</div>
+            <div class="item">Edit</div>
+            <div class="item">View</div>
+            <div class="item">Go</div>
+            <div class="item">Window</div>
+            <div class="item">Help</div>
+        </div>
+
+        <div class="right-side">
+            <div class="item">
+                <img src="top/wifi.png" alt="WiFi" class="bar-icon">
+            </div>
+            <div class="item">
+                <div class="battery-container">
+                    <div class="battery-level"></div>
+                </div>
+            </div>
+            <div class="item">
+                <div class="siri-circle"></div>
+            </div>
+            <div class="item clock" id="clock">Fri Feb 27 3:55 PM</div>
+        </div>
+    </div>
+
+    <div class="apple-menu" id="apple-menu">
+        <div class="menu-item-row">About This PC</div>
+        <div class="menu-divider-row"></div>
+        <div class="menu-item-row">System Settings</div>
+        <div class="menu-item-row">App Store</div>
+        <div class="menu-divider-row"></div>
+        <div class="menu-item-row">Recent Items</div>
+        <div class="menu-divider-row"></div>
+        <div class="menu-item-row">Force Quit</div>
+        <div class="menu-divider-row"></div>
+        <div class="menu-item-row" id="menu-sleep">Sleep</div>
+        <div class="menu-item-row" id="menu-restart">Restart</div>
+        <div class="menu-item-row" id="menu-shutdown">Shut Down</div>
+        <div class="menu-divider-row"></div>
+        <div class="menu-item-row" id="menu-lock">Lock Screen</div>
+        <div class="menu-item-row" id="menu-logout">Log Out User</div>
+    </div>
+
+    <!-- Context Menu -->
+    <div class="context-menu" id="context-menu">
+        <div class="menu-item-row" id="cm-new-folder">New Folder</div>
+        <div class="menu-item-row" id="cm-new-file">New File</div>
+        <div class="menu-divider-row"></div>
+        <div class="menu-item-row">Get Info</div>
+        <div class="menu-item-row">Change Wallpaper</div>
+        <div class="menu-divider-row"></div>
+        <div class="menu-item-row">Use Stacks</div>
+        <div class="menu-item-row">Group Stacks By</div>
+        <div class="menu-item-row">Sort By</div>
+        <div class="menu-item-row">Clean Up</div>
+        <div class="menu-item-row">Clean Up By</div>
+        <div class="menu-item-row">Show View Options</div>
+    </div>
+
+    <!-- About This Mac Window -->
+    <div class="window" id="about-window">
+        <div class="window-header" id="about-header">
+            <div class="window-controls">
+                <div class="control-btn close-btn" id="close-about"><span>&#10005;</span></div>
+                <div class="control-btn min-btn"><span>&minus;</span></div>
+                <div class="control-btn max-btn"><span>&plus;</span></div>
+            </div>
+        </div>
+        <div class="window-content">
+            <img src="https://xpdevs.github.io/logo/logo.png" alt="OS Logo" style="width: 60px;">
+            <h2>DoorsOS</h2>
+            <p>Version 14.2.1</p>
+            <br>
+        </div>
+        <div class="resizer resizer-r"></div>
+        <div class="resizer resizer-b"></div>
+        <div class="resizer resizer-br"></div>
+    </div>
+
+    <div class="dock-trigger"></div>
+    <div class="dock-container">
+        <div class="dock-icon" title="Finder">
+            <img src="dock/files.png" alt="Finder">
+        </div>
+        <div class="dock-icon" title="Safari">
+            <img src="dock/web.png" alt="Safari">
+        </div>
+        <div class="dock-icon" title="Notepad">
+            <img src="dock/notepad.png" alt="Notepad">
+        </div>
+        <div class="dock-icon" title="Photos">
+            <img src="dock/photos.png" alt="Photos">
+        </div>
+        <div class="dock-divider"></div>
+        <div class="dock-icon" title="Settings">
+            <img src="dock/settings.png" alt="Settings">
+        </div>
+        <div class="dock-icon" title="Trash">
+            <img src="dock/trash.png" alt="Trash">
+        </div>
+    </div>
+
+    <script>
+        const appleLogo = document.getElementById('apple-logo');
+        const appleMenu = document.getElementById('apple-menu');
+        const contextMenu = document.getElementById('context-menu');
+
+        appleLogo.addEventListener('click', (e) => {
+            e.stopPropagation();
+            appleMenu.classList.toggle('visible');
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!appleMenu.contains(e.target) && !appleLogo.contains(e.target)) {
+                appleMenu.classList.remove('visible');
+            }
+            if (!contextMenu.contains(e.target)) {
+                contextMenu.classList.remove('visible');
+            }
+        });
+
+        function updateClock() {
+            const now = new Date();
+            const options = { 
+                weekday: 'short', 
+                month: 'short', 
+                day: 'numeric',
+                hour: 'numeric',
+                minute: '2-digit',
+                hour12: true 
+            };
+            let str = now.toLocaleString('en-GB', options).replace(',', '');
+            document.getElementById('clock').textContent = str;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // About Window Logic
+        const aboutWindow = document.getElementById('about-window');
+        const aboutHeader = document.getElementById('about-header');
+        const closeAbout = document.getElementById('close-about');
+        const aboutTrigger = document.querySelector('.menu-item-row'); // First item is About This Mac
+        let maxZIndex = 1500;
+
+        aboutTrigger.addEventListener('click', () => {
+            aboutWindow.classList.add('visible');
+            appleMenu.classList.remove('visible');
+            // Reset position to center
+            aboutWindow.style.top = '50%';
+            aboutWindow.style.left = '50%';
+            aboutWindow.style.transform = 'translate(-50%, -50%)';
+            bringToFront(aboutWindow);
+        });
+
+        closeAbout.addEventListener('click', () => {
+            aboutWindow.classList.remove('visible');
+        });
+
+        function bringToFront(win) {
+            maxZIndex++;
+            win.style.zIndex = maxZIndex;
+        }
+        aboutWindow.addEventListener('mousedown', () => bringToFront(aboutWindow));
+
+        // Draggable Logic
+        let isDragging = false;
+        let offset = { x: 0, y: 0 };
+
+        aboutHeader.addEventListener('mousedown', (e) => {
+            isDragging = true;
+            const rect = aboutWindow.getBoundingClientRect();
+            offset.x = e.clientX - rect.left;
+            offset.y = e.clientY - rect.top;
+            
+            aboutWindow.style.transform = 'none';
+            aboutWindow.style.left = rect.left + 'px';
+            aboutWindow.style.top = rect.top + 'px';
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            if (!isDragging) return;
+            aboutWindow.style.left = (e.clientX - offset.x) + 'px';
+            aboutWindow.style.top = (e.clientY - offset.y) + 'px';
+        });
+
+        document.addEventListener('mouseup', () => {
+            isDragging = false;
+        });
+
+        // Resize Logic
+        const resizers = document.querySelectorAll('.resizer');
+        let currentResizer;
+
+        for (let resizer of resizers) {
+            resizer.addEventListener('mousedown', function(e) {
+                // Normalize position to prevent jumping if transformed
+                const rect = aboutWindow.getBoundingClientRect();
+                aboutWindow.style.transform = 'none';
+                aboutWindow.style.left = rect.left + 'px';
+                aboutWindow.style.top = rect.top + 'px';
+
+                currentResizer = e.target;
+                e.preventDefault();
+                document.addEventListener('mousemove', resize);
+                document.addEventListener('mouseup', stopResize);
+            });
+        }
+
+        function resize(e) {
+            const rect = aboutWindow.getBoundingClientRect();
+            if (currentResizer.classList.contains('resizer-r') || currentResizer.classList.contains('resizer-br')) {
+                aboutWindow.style.width = (e.clientX - rect.left) + 'px';
+            }
+            if (currentResizer.classList.contains('resizer-b') || currentResizer.classList.contains('resizer-br')) {
+                aboutWindow.style.height = (e.clientY - rect.top) + 'px';
+            }
+        }
+
+        function stopResize() {
+            document.removeEventListener('mousemove', resize);
+            document.removeEventListener('mouseup', stopResize);
+        }
+
+        // Context Menu Logic
+        let contextMenuX = 0;
+        let contextMenuY = 0;
+
+        document.addEventListener('contextmenu', (e) => {
+            e.preventDefault();
+            const { clientX: mouseX, clientY: mouseY } = e;
+
+            contextMenuX = mouseX;
+            contextMenuY = mouseY;
+
+            contextMenu.style.top = `${mouseY}px`;
+            contextMenu.style.left = `${mouseX}px`;
+            contextMenu.classList.add('visible');
+            
+            appleMenu.classList.remove('visible');
+        });
+
+        // Desktop Icon Creation Logic
+        const cmNewFolder = document.getElementById('cm-new-folder');
+        const cmNewFile = document.getElementById('cm-new-file');
+
+        function createDesktopIcon(type, x, y) {
+            const icon = document.createElement('div');
+            icon.className = 'desktop-icon';
+            icon.style.left = x + 'px';
+            icon.style.top = y + 'px';
+
+            const img = document.createElement('img');
+            // Using dock icons as placeholders
+            if (type === 'folder') {
+                img.src = 'dock/files.png'; 
+            } else {
+                img.src = 'dock/notepad.png';
+            }
+            
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.className = 'desktop-icon-input';
+            input.value = type === 'folder' ? 'untitled folder' : 'untitled.txt';
+            
+            icon.appendChild(img);
+            icon.appendChild(input);
+            document.body.appendChild(icon);
+
+            // Focus and select text
+            input.focus();
+            input.select();
+
+            function confirmName() {
+                const name = input.value.trim() || (type === 'folder' ? 'untitled folder' : 'untitled.txt');
+                const nameLabel = document.createElement('div');
+                nameLabel.className = 'desktop-icon-name';
+                nameLabel.textContent = name;
+                
+                if (icon.contains(input)) {
+                    icon.removeChild(input);
+                    icon.appendChild(nameLabel);
+                }
+                
+                // Clean up listeners
+                input.removeEventListener('blur', confirmName);
+                input.removeEventListener('keydown', onKeydown);
+            }
+
+            function onKeydown(e) {
+                if (e.key === 'Enter') {
+                    confirmName();
+                }
+            }
+
+            input.addEventListener('blur', confirmName);
+            input.addEventListener('keydown', onKeydown);
+            
+            // Basic drag support
+            makeDraggable(icon);
+        }
+
+        cmNewFolder.addEventListener('click', () => {
+            createDesktopIcon('folder', contextMenuX, contextMenuY);
+            contextMenu.classList.remove('visible');
+        });
+
+        cmNewFile.addEventListener('click', () => {
+            createDesktopIcon('file', contextMenuX, contextMenuY);
+            contextMenu.classList.remove('visible');
+        });
+
+        function makeDraggable(el) {
+            el.addEventListener('mousedown', (e) => {
+                if (e.target.tagName === 'INPUT') return;
+                e.stopPropagation();
+                
+                // Selection visual
+                document.querySelectorAll('.desktop-icon').forEach(i => i.classList.remove('selected'));
+                el.classList.add('selected');
+
+                let startX = e.clientX;
+                let startY = e.clientY;
+                let startLeft = el.offsetLeft;
+                let startTop = el.offsetTop;
+
+                function onMouseMove(e) {
+                    const dx = e.clientX - startX;
+                    const dy = e.clientY - startY;
+                    el.style.left = `${startLeft + dx}px`;
+                    el.style.top = `${startTop + dy}px`;
+                }
+
+                function onMouseUp() {
+                    window.removeEventListener('mousemove', onMouseMove);
+                    window.removeEventListener('mouseup', onMouseUp);
+                }
+
+                window.addEventListener('mousemove', onMouseMove);
+                window.addEventListener('mouseup', onMouseUp);
+            });
+        }
+        
+        // Deselect icons when clicking background
+        document.addEventListener('mousedown', (e) => {
+            if (e.target === document.body) {
+                document.querySelectorAll('.desktop-icon').forEach(i => i.classList.remove('selected'));
+            }
+        });
+
+        // Navigation Logic
+        function transitionTo(page) {
+            document.body.style.transition = 'opacity 0.5s ease';
+            document.body.style.opacity = '0';
+            setTimeout(() => {
+                window.location.href = page;
+            }, 500);
+        }
+
+        document.getElementById('menu-lock').addEventListener('click', () => transitionTo('login.html'));
+        document.getElementById('menu-logout').addEventListener('click', () => transitionTo('login.html'));
+        document.getElementById('menu-sleep').addEventListener('click', () => transitionTo('login.html'));
+        
+        document.getElementById('menu-restart').addEventListener('click', () => transitionTo('restart.html'));
+        document.getElementById('menu-shutdown').addEventListener('click', () => transitionTo('shutdown.html'));
+    </script>
+</body>
+</html>
